@@ -77,7 +77,8 @@ export class Adventure {
     const active=this.engine.activeInstance();if(!active||active.id!==command.instanceId)return reject('Cette instance n’est pas active.');
     const action=command.action as {action?:unknown;target?:unknown;tape?:unknown}|null;
     if(!action||typeof action!=='object')return reject('Action d’énigme invalide.');
-    const objectId=active.type==='blackjack-hybrid'?'table':action.action==='press_symbol'?'panel':action.action==='choose_card'?'table':action.action==='reset_tapes'?'table':action.action==='discover_clue'?((action.target as string)==='clue-false'?'chest':(action.target as string).replace('clue-','')):typeof action.target==='string'?action.target:typeof action.tape==='string'?action.tape:'';
+    const immersiveChest=this.engine.snapshot().adventureVersion==='0.6.0'&&active.type==='symbol-chest';
+    const objectId=active.type==='blackjack-hybrid'?'table':action.action==='press_symbol'?'panel':action.action==='choose_card'?'table':action.action==='reset_tapes'?'table':action.action==='discover_clue'?((action.target as string)==='clue-false'||(immersiveChest&&(action.target as string)==='clue-tree')?'chest':(action.target as string).replace('clue-','')):typeof action.target==='string'?action.target:typeof action.tape==='string'?action.tape:'';
     const binding=this.engine.definition().objects.find(o=>o.instanceId===active.id&&o.objectId===objectId);
     const position=objects?.poses[binding?.placementKey as keyof ObjectSnapshot['poses']]??(binding?.placementKey==='panel'?puzzlePanel(model)?.position:model.puzzles.points[binding?.placementKey as keyof typeof model.puzzles.points]);
     if(!position)return reject('Objet sans placement compatible.');

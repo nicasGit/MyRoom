@@ -36,6 +36,26 @@ function cluePaper(text:string,action:Action){
   const note=label(text,'#5b3a20');note.scale.set(.25,.055,1);note.position.y=.014;note.position.z=.002;note.userData.action=action;paper.add(note);
   return paper;
 }
+function vase(action:Action){
+  const group=new THREE.Group();group.name='breakable-vase';group.userData.action=action;
+  const material=new THREE.MeshStandardMaterial({color:0x3d7890,roughness:.7,metalness:.05});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.28,16),material);body.position.y=.14;group.add(body);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.075,.1,.12,16),material);neck.position.y=.34;group.add(neck);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.078,.018,8,20),material);rim.rotation.x=Math.PI/2;rim.position.y=.405;group.add(rim);
+  group.traverse(node=>{node.userData.action=action;});return group;
+}
+function bookCache(action:Action){
+  const group=new THREE.Group();group.name='hidden-letter-book';group.userData.action=action;
+  const cover=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.2),new THREE.MeshStandardMaterial({color:0x4b2630,roughness:.85}));cover.userData.action=action;group.add(cover);
+  const pages=new THREE.Mesh(new THREE.BoxGeometry(.24,.035,.17),new THREE.MeshStandardMaterial({color:0xe8d7ae,roughness:.95}));pages.position.y=.04;pages.userData.action=action;group.add(pages);
+  group.rotation.y=-.25;group.traverse(node=>{node.userData.action=action;});return group;
+}
+function pictureCache(action:Action){
+  const group=new THREE.Group();group.name='hidden-letter-picture';group.userData.action=action;
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.045),new THREE.MeshStandardMaterial({color:0x6d4930,roughness:.8}));frame.userData.action=action;group.add(frame);
+  const canvas=new THREE.Mesh(new THREE.PlaneGeometry(.3,.34),new THREE.MeshBasicMaterial({color:0x263c50}));canvas.position.z=.03;canvas.userData.action=action;group.add(canvas);
+  group.traverse(node=>{node.userData.action=action;});return group;
+}
 function retroCover(info:{title:string;year:number;color:number;hide:string},action:Action){const custom='tape' in action?coverFor(action.tape):undefined;const canvas=document.createElement('canvas');canvas.width=420;canvas.height=620;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#101827';ctx.fillRect(0,0,420,620);ctx.fillStyle=`#${info.color.toString(16).padStart(6,'0')}`;ctx.fillRect(18,18,384,584);ctx.fillStyle='#fff4c2';ctx.textAlign='center';ctx.font='bold 30px sans-serif';ctx.fillText(String(custom?.year??info.year),210,78,340);ctx.font='bold 34px sans-serif';ctx.fillText(custom?.title??info.title,210,330,340);ctx.font='20px sans-serif';ctx.fillText('JAQUETTE MYROOM',210,548,340);const map=new THREE.CanvasTexture(canvas),sprite=new THREE.Mesh(new THREE.PlaneGeometry(.28,.42),new THREE.MeshBasicMaterial({map,transparent:true}));sprite.userData.action=action;if(custom){const image=new Image();image.onload=()=>{ctx.drawImage(image,18,18,384,584);ctx.fillStyle='#fff4c2';ctx.font='bold 30px sans-serif';ctx.fillText(String(custom.year),210,78,340);ctx.font='bold 34px sans-serif';ctx.fillText(custom.title,210,330,340);map.needsUpdate=true;};image.src=custom.image;}return sprite;}
 function plaque(text:string,color:string,width:number,height:number){
   const sprite=label(text,color),material=new THREE.MeshBasicMaterial({map:sprite.material.map});sprite.material.dispose();
@@ -81,12 +101,41 @@ export function adventureGroup(model:RoomModel,state:AdventureState,actorId?:str
   const at=(id:PuzzleItem)=>{const p=model.puzzles!.points[id],node=new THREE.Group();node.position.set(p.x,model.puzzles!.poses?.[id]?.y??0,p.z);node.rotation.y=model.puzzles!.poses?.[id]?.yaw??0;group.add(node);roots[id]=node;return node;};
   const chest=at('chest'),crafted=createChest(state.phase==='hybrid'||state.phase==='blackjack'||state.phase==='complete'||state.phase==='pending');chest.add(crafted.chest);group.userData.lid=crafted.hinge;
   const panel=wallConsole(model,state);if(panel){group.add(panel);roots.panel=panel;}
-  const clue=actionLabel('Feuille déchirée','#ffe082',{action:'discover_clue',target:'clue-false'});clue.rotation.x=-Math.PI/2;clue.position.set(chest.position.x,chest.position.y+0.006,chest.position.z);clue.visible=false;group.add(clue);group.userData.underChest={chest,clue,base:chest.position.clone()};
+  const immersiveFragments=state.engine.adventureVersion==='0.6.0';
+  const underTarget=immersiveFragments?'clue-tree':'clue-false';
+  const clue=actionLabel('Fragment sous le coffre','#ffe082',{action:'discover_clue',target:underTarget});clue.rotation.x=-Math.PI/2;clue.position.set(chest.position.x,chest.position.y+0.006,chest.position.z);clue.visible=false;group.add(clue);group.userData.underChest={chest,clue,base:chest.position.clone(),found:state.symbols.cluesFound.includes(underTarget)};
+  if(immersiveFragments){const vaseNode=vase({action:'discover_clue',target:'clue-sun'});const sun=model.puzzles.points.sun;vaseNode.position.set(sun.x-.28,0,sun.z+.18);vaseNode.visible=!state.symbols.cluesFound.includes('clue-sun');group.add(vaseNode);group.userData.vase=vaseNode;}
   const heading=label(state.phase==='symbols'?'Le coffre':'Coffre ouvert','#ffe082');heading.position.y=1.05;chest.add(heading);
   for(const [i,id] of (['sun','tree','moon','star'] as const).entries()){
     const found=!state.running||state.symbols.found.includes(id),node=at(id),pole=box(0.05,0.65,0.05,0x64748b);pole.position.y=0.325;node.add(pole);
     const sign=actionLabel(found?SYMBOL_NAMES[id]:`Balise ${i+1} ?`,found?'#a7f3a0':'#67e8f9',{action:'discover_symbol',target:id});sign.position.y=0.85;node.add(sign);
-    const fragmentId=CLUES[i],fragment=cluePaper(state.symbols.cluesFound.includes(fragmentId)?'Fragment lu':'Indice � examiner',{action:'discover_clue',target:fragmentId});fragment.position.y=0.62;fragment.visible=found&&!state.symbols.cluesFound.includes(fragmentId);node.add(fragment);
+    const fragmentId=CLUES[i],fragment=cluePaper(state.symbols.cluesFound.includes(fragmentId)?'Fragment lu':'Indice à examiner',{action:'discover_clue',target:fragmentId});
+    if(immersiveFragments&&i<2){
+      fragment.visible=false;
+    }else if(immersiveFragments&&i===2){
+      const book=bookCache({action:'discover_clue',target:'clue-moon'});
+      book.position.set(node.position.x+0.18,0.02,node.position.z+0.16);
+      book.visible=!state.symbols.cluesFound.includes('clue-moon');
+      group.add(book);
+      continue;
+    }else if(immersiveFragments&&i===3){
+      const picture=pictureCache({action:'discover_clue',target:'clue-star'});
+      picture.position.set(node.position.x-0.18,0.8,node.position.z+0.12);
+      picture.rotation.y=node.rotation.y;
+      picture.visible=!state.symbols.cluesFound.includes('clue-star');
+      group.add(picture);
+      continue;
+    }else if(immersiveFragments){
+      // Les fragments immersifs sont des feuilles séparées dans la pièce, pas des panneaux attachés aux balises historiques.
+      fragment.position.set(node.position.x+(i%2===0?-0.2:0.2),0.018,node.position.z+0.18);
+      fragment.rotation.y=(i%2===0?-1:1)*0.12;
+      fragment.visible=!state.symbols.cluesFound.includes(fragmentId);
+      group.add(fragment);
+    }else{
+      fragment.position.y=0.62;
+      fragment.visible=found&&!state.symbols.cluesFound.includes(fragmentId);
+      node.add(fragment);
+    }
   }
   if(state.videoclub){const tapes=(state.engine.instances.find(instance=>instance.type==='retro-videoclub')?.objects??[]).map(object=>object.id as keyof typeof TAPE_INFO);for(const id of tapes){const info=TAPE_INFO[id],node=at(info.placementKey as PuzzleItem),tape=retroCover(info,{action:'discover_tape',tape:id});tape.position.y=info.placementKey==='chest'?1.35:0.85;node.add(tape);}const table=at('table'),title=label('VIDÉOCLUB RÉTRO','#ffe082');title.position.y=1.2;table.add(title);return group;}
   if(state.hybrid){at('table').add(blackjackTable(state.hybrid,actorId,state.captainId));return group;}
@@ -107,7 +156,7 @@ export function adventureGroup(model:RoomModel,state:AdventureState,actorId?:str
   return group;
 }
 export function animateAdventure(group:THREE.Group,time:number){
-  const under=group.userData.underChest as {chest:THREE.Group;clue:THREE.Mesh;base:THREE.Vector3}|undefined;if(under)under.clue.visible=under.chest.position.y-under.base.y>0.25||Math.hypot(under.chest.position.x-under.base.x,under.chest.position.z-under.base.z)>0.45;
+  const under=group.userData.underChest as {chest:THREE.Group;clue:THREE.Object3D;base:THREE.Vector3;found:boolean}|undefined;if(under)under.clue.visible=!under.found&&(under.chest.position.y-under.base.y>0.25||Math.hypot(under.chest.position.x-under.base.x,under.chest.position.z-under.base.z)>0.45);
   const lid=group.userData.lid as THREE.Group|undefined;if(lid){lid.rotation.x+=(Number(lid.userData.targetAngle)-lid.rotation.x)*0.08;const imported=lid.userData.importedLid as THREE.Group|undefined;if(imported)imported.rotation.x=lid.rotation.x;}
   const key=group.userData.key as THREE.Group|undefined;if(key)key.rotation.y=time/1200;
 }

@@ -1430,3 +1430,17 @@ Version add-on préparée : 0.15.14.
 Le bouton système gauche du contrôleur Quest (lorsqu’il est exposé par le navigateur WebXR) ouvre ou masque le menu mural pendant l’aventure. Les ancres persistantes sont restaurées seulement si le navigateur et le casque exposent `restorePersistentAnchor` et si les poignées correspondent à la pièce ; un nouveau calibrage A/B remplace volontairement l’alignement local et peut donc décaler l’affichage. Les ancres ne sont pas partagées entre appareils.
 
 Version add-on préparée : 0.15.15. Aucun test matériel Quest n’a été effectué.
+
+## Fragments immersifs independants - 30 novembre 2026
+
+Version add-on/client preparee : 0.15.32. L'aventure Operation Menthe 27 0.6.0 affiche maintenant ses quatre fragments de lettre comme des feuilles dechirees separees dans la piece des le debut de l'etape du coffre. Leur decouverte ne depend plus d'une balise pour cette version, tandis que les versions historiques conservent leur sequence. Aucun essai materiel Quest n'a ete realise.
+
+
+## Cachettes de fragments : vase et coffre - 30 novembre 2026
+
+Version add-on/client preparee : 0.15.33. Dans l'aventure immersive 0.6.0, le fragment A est cache dans un vase cassable et le fragment B apparait sous le coffre lorsqu'il est souleve ou deplace. Les anciennes aventures conservent leurs cachettes et leur validation. Aucun essai materiel Quest n'a ete realise.
+
+
+## Deux cachettes de fragments supplementaires - 30 novembre 2026
+
+Version add-on/client preparee : 0.15.34. Dans l'aventure immersive 0.6.0, le fragment de la lune est cache dans un livre pose au sol et le fragment des etoiles est cache derriere un tableau mural. Les deux objets sont cliquables en simulation PC et leurs actions restent validees par le serveur. Aucun essai materiel Quest n'a ete realise.

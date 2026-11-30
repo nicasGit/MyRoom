@@ -42,8 +42,9 @@ export const menthe27Videoclub80s={
 // progressifs ; aucun ordre n'est donné directement par le panneau mural.
 const immersiveChestConfig={
   ...structuredClone(menthe27Hybrid.instances[0].config),
+  cluesRequireSymbols:false,
   hints:[
-    'Cherchez quatre morceaux de lettre, chacun caché près d’un sceau.',
+    'Cherchez quatre morceaux de lettre : un vase à casser, un fragment sous le coffre, un livre à ouvrir et un tableau à décrocher.',
     'Alignez les fragments : le message parle du jour, du bois, de la nuit puis des étoiles.',
     'La feuille froissée sous le coffre est une fausse piste.',
   ],
