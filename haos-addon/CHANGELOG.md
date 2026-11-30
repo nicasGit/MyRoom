@@ -1,3 +1,7 @@
+## 0.15.30
+
+- Recharge automatiquement la scène d’aventure PC après la transition du vortex.
+
 ## 0.15.29
 
 - Ajoute une commande de passage explicite dans la simulation 3D PC.

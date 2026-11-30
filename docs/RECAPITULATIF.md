@@ -1,3 +1,7 @@
+## Transition PC vers les énigmes — 30 novembre 2026
+
+Version add-on/client préparée : 0.15.30. Le simulateur reconstruit automatiquement la scène lorsque l’introduction vortex se termine, afin d’afficher le coffre et les puzzles après la validation du passage. Aucun essai matériel Quest n’a été réalisé.
+
 ## Passage simulé depuis la vue 3D PC — 30 novembre 2026
 
 Version add-on/client préparée : 0.15.29. La simulation 3D affiche un bouton de validation du passage lorsque le vortex est ouvert. Il utilise la commande serveur de confirmation accessible, afin de poursuivre l’introduction et charger ensuite les énigmes sans devoir reproduire une traversée physique au clavier. Le déplacement virtuel reste disponible. Aucun essai matériel Quest n’a été réalisé.
