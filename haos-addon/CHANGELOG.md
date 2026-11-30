@@ -1,3 +1,8 @@
+## 0.15.31
+
+- Optimise l’affichage WebXR téléphone en paysage.
+- Sépare les commandes AR et la main virtuelle pour éviter les superpositions mobiles.
+
 ## 0.15.30
 
 - Recharge automatiquement la scène d’aventure PC après la transition du vortex.

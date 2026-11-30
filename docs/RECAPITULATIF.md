@@ -1,3 +1,7 @@
+## WebXR téléphone en paysage et commandes séparées — 30 novembre 2026
+
+Version add-on/client préparée : 0.15.31. Les sessions WebXR détectées comme téléphone demandent le verrouillage paysage quand le navigateur le permet et affichent un écran de rotation sinon. En paysage, le panneau de commandes AR et les commandes de main virtuelle occupent des zones séparées pour éviter leur superposition. Les casques Quest et le mode PC ne sont pas concernés. Aucun essai matériel n’a été réalisé.
+
 ## Transition PC vers les énigmes — 30 novembre 2026
 
 Version add-on/client préparée : 0.15.30. Le simulateur reconstruit automatiquement la scène lorsque l’introduction vortex se termine, afin d’afficher le coffre et les puzzles après la validation du passage. Aucun essai matériel Quest n’a été réalisé.

@@ -164,6 +164,9 @@ enter.onclick = async () => {
       requiredFeatures: ['local-floor'], optionalFeatures: ['anchors','dom-overlay','plane-detection','mesh-detection','hand-tracking'], domOverlay: { root: overlay },
     });
     currentXRSession=session;
+    const phoneXR=session.interactionMode==='screen-space'||/Android|iPhone|iPod/i.test(navigator.userAgent);
+    overlay.classList.toggle('xr-phone',phoneXR);
+    if(phoneXR){try{const orientation=screen.orientation as ScreenOrientation&{lock?:(orientation:'landscape'|'portrait')=>Promise<void>};await orientation.lock?.('landscape');}catch{/* Orientation lock is unavailable on some mobile browsers; the overlay warning remains. */}}
     session.addEventListener('visibilitychange',()=>{if(session?.visibilityState!=='visible')waitingSound.setActive(false);});
     const touchOverlay = useTouchOverlay(!!session.domOverlayState,session.interactionMode);
     let roomNameEditor:RoomNameEditor|undefined;
@@ -185,6 +188,7 @@ enter.onclick = async () => {
       grabber.cancel();handCards.cancel();
       adventure.setXRActive(false);
       xrEvent('session_ended');currentXRSession=undefined;
+      overlay.classList.remove('xr-phone');try{screen.orientation?.unlock?.();}catch{}
       renderer?.setAnimationLoop(null); resetCalibration(); enter.disabled = false;
       overlay.hidden = true; disposeScene(); resetScene = () => {};
       element('xr-exit').onclick = null; place.onclick = null;
