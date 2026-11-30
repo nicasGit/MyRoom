@@ -1,3 +1,8 @@
+## 0.15.29
+
+- Ajoute une commande de passage explicite dans la simulation 3D PC.
+- Permet de poursuivre vers les énigmes après validation serveur du passage.
+
 ## 0.15.28
 
 - Ajoute un compte à rebours aérien et un bip par seconde pendant la transition vortex.

@@ -528,7 +528,7 @@ const wallLobby=new WallLobby(message=>{feedback.textContent=message;},()=>{grab
 document.addEventListener('myroom-portal-confirm',()=>portal.confirm());
 const startQuest=enter.onclick!;
 const simulator=new SimulatorScene(document.querySelector('main')!,{
-  intro:()=>portal.visible(),wall:wallLobby.view.group,wallPick:(origin,direction)=>wallLobby.pick(origin,direction),
+  intro:()=>portal.visible(),wall:wallLobby.view.group,wallPick:(origin,direction)=>wallLobby.pick(origin,direction),confirm:()=>portal.confirm(),
   position:position=>{adventure.updateVirtualPosition(position);portal.updateVirtual(position);wallLobby.tick(performance.now());},
   select:(group,origin,direction,camera)=>{if(portal.visible())portal.raycast(group,origin,direction,camera);else adventure.raycast(group,origin,direction,camera);},
   grab:(group,hands,enabled)=>grabber.update(group,hands,enabled),notify:message=>{status.textContent=message;},

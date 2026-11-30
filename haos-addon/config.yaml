@@ -1,5 +1,5 @@
 name: MyRoom
-version: "0.15.28"
+version: "0.15.29"
 slug: myroom
 url: https://github.com/nicasgit/myroom
 image: ghcr.io/nicasgit/myroom

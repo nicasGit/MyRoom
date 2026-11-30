@@ -10,11 +10,11 @@ import { puzzlePanel,type RoomModel } from '../../../server/src/scene-schema.js'
 import { canStand,roomStart } from './navigation';
 import type { GrabHand } from '../object-grab';
 type SimState={model:RoomModel|null;adventure:AdventureState;portal:PortalPublic;slot:number;actor:string};
-type Hooks={intro:()=>boolean;position:(position:THREE.Vector3,camera:boolean)=>void;select:(group:THREE.Group,origin:THREE.Vector3,direction:THREE.Vector3,camera:THREE.Camera)=>void;wall:THREE.Group;wallPick:(origin:THREE.Vector3,direction:THREE.Vector3)=>boolean;grab:(group:THREE.Group|undefined,hands:GrabHand[],enabled:boolean)=>void;notify:(text:string)=>void};
+type Hooks={intro:()=>boolean;position:(position:THREE.Vector3,camera:boolean)=>void;select:(group:THREE.Group,origin:THREE.Vector3,direction:THREE.Vector3,camera:THREE.Camera)=>void;confirm:()=>void;wall:THREE.Group;wallPick:(origin:THREE.Vector3,direction:THREE.Vector3)=>boolean;grab:(group:THREE.Group|undefined,hands:GrabHand[],enabled:boolean)=>void;notify:(text:string)=>void};
 type Offset={x:number;y:number;yaw:number;scale:number};
 export class SimulatorScene {
   readonly video=document.createElement('video');readonly host=document.createElement('section');
-  private surface=document.createElement('div');private message=document.createElement('p');private adjustButton=document.createElement('button');private target=document.createElement('select');private transition=document.createElement('div');
+  private surface=document.createElement('div');private message=document.createElement('p');private adjustButton=document.createElement('button');private target=document.createElement('select');private transition=document.createElement('div');private crossButton=document.createElement('button');
   private scene=new THREE.Scene();private world=new THREE.Group();private camera=new THREE.PerspectiveCamera(65,1,.05,100);private renderer?:THREE.WebGLRenderer;
   private state?:SimState;private room?:THREE.Group;private game?:THREE.Group;private key='';private modelKey='';
   private active=false;private cameraMode=false;private adjusting=false;private raf=0;private previous=0;private yaw=0;private pitch=0;private portalPhase='waiting';private transitionUntil=0;
@@ -26,8 +26,8 @@ export class SimulatorScene {
     this.message.setAttribute('role','status');this.target.setAttribute('aria-label','Objet de superposition à placer');
     const reset=document.createElement('button');reset.textContent='Recentrer';reset.onclick=()=>this.recenter();
     this.adjustButton.textContent='Placer la superposition';this.adjustButton.onclick=()=>{this.adjusting=!this.adjusting;this.adjustButton.setAttribute('aria-pressed',String(this.adjusting));};
-    this.dropButton.textContent='Poser l’objet';this.dropButton.hidden=true;this.dropButton.onclick=()=>{this.dropping=true;};
-    this.host.append(this.message,reset,this.adjustButton,this.target,this.dropButton,this.surface);this.surface.append(this.video,this.transition);parent.prepend(this.host);this.scene.add(this.world);
+    this.dropButton.textContent='Poser l’objet';this.dropButton.hidden=true;this.dropButton.onclick=()=>{this.dropping=true;};this.crossButton.textContent='Simuler le passage (test PC)';this.crossButton.hidden=true;this.crossButton.onclick=()=>this.hooks.confirm();
+    this.host.append(this.message,reset,this.adjustButton,this.target,this.dropButton,this.crossButton,this.surface);this.surface.append(this.video,this.transition);parent.prepend(this.host);this.scene.add(this.world);
     const joystick=document.createElement('div');joystick.className='simulator-joystick';joystick.textContent='Déplacer';joystick.setAttribute('aria-label','Joystick tactile de déplacement');this.surface.append(joystick);
     const steer=(event:PointerEvent)=>{const rect=joystick.getBoundingClientRect();this.moveX=THREE.MathUtils.clamp((event.clientX-rect.left-rect.width/2)/35,-1,1);this.moveZ=THREE.MathUtils.clamp(-(event.clientY-rect.top-rect.height/2)/35,-1,1);};
     joystick.onpointerdown=event=>{event.preventDefault();joystick.setPointerCapture(event.pointerId);steer(event);};joystick.onpointermove=event=>{if(joystick.hasPointerCapture(event.pointerId))steer(event);};
@@ -96,7 +96,7 @@ export class SimulatorScene {
       const magnitude=Math.max(1,Math.hypot(forward,right)),x=this.camera.position.x+(Math.cos(this.yaw)*right-Math.sin(this.yaw)*forward)/magnitude*dt*1.4,z=this.camera.position.z+(-Math.sin(this.yaw)*right-Math.cos(this.yaw)*forward)/magnitude*dt*1.4;
       if(canStand(model,x,z)){this.camera.position.x=x;this.camera.position.z=z;}this.camera.rotation.set(this.pitch,this.yaw,0,'YXZ');this.hooks.position(this.camera.position,this.cameraMode);
     }
-    if(this.transitionUntil&&performance.now()>this.transitionUntil){this.transitionUntil=0;this.transition.classList.remove('simulator-transition-active','simulator-transition-fade');}if(this.room)this.room.visible=!this.cameraMode;this.hooks.wall.visible=this.hooks.intro()&&!!model;
+    if(this.transitionUntil&&performance.now()>this.transitionUntil){this.transitionUntil=0;this.transition.classList.remove('simulator-transition-active','simulator-transition-fade');}if(this.room)this.room.visible=!this.cameraMode;const intro=this.hooks.intro()&&!!model;this.hooks.wall.visible=intro;this.crossButton.hidden=!intro||this.cameraMode||this.portalPhase!=='portal-open';
     for(const [node,base] of this.bases){node.position.copy(base.position);node.quaternion.copy(base.quaternion);node.scale.copy(base.scale);}if(this.game){applyObjectPoses(this.game,this.state?.adventure.objects);animateAdventure(this.game,time);this.game.userData.animatePortal?.(Date.now());}
     this.world.position.set(0,0,0);this.world.rotation.set(0,0,0);this.world.scale.setScalar(1);
     for(const [id,offset] of this.offsets){const object=id==='scene'?this.world:this.game?.userData.grabbables?.[id];if(object){object.position.x+=offset.x;object.position.y+=offset.y;object.rotation.y+=offset.yaw;object.scale.setScalar(offset.scale);}}
