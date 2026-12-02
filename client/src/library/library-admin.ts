@@ -28,7 +28,6 @@ export class LibraryAdmin {
     const save=button('Enregistrer les objets déplacés',()=>void this.command({action:'save'}));save.id='library-save-placements';this.buttons.push(save);
     const reload=button('Recharger les réglages',()=>{this.dirty=false;this.key='';this.receive(this.model,this.revision,this.objects,this.blocked);});
     this.message.setAttribute('role','status');this.root.append(title,help,credit,this.summary,this.catalogue,this.select,this.form,save,reload,this.message);parent.append(this.root);
-    const shortcut=document.createElement('a');shortcut.className='library-shortcut';shortcut.href='/library.html';shortcut.textContent='Gérer la bibliothèque / importer des GLB →';parent.prepend(shortcut);
   }
   receive(model:RoomModel|null,revision:number,objects:ObjectSnapshot|undefined,blocked:boolean){
     if(this.catalogueRevision!==importedCatalog().revision){this.catalogueRevision=importedCatalog().revision;this.drawCatalogue();}

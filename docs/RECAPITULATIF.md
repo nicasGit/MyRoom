@@ -1444,3 +1444,11 @@ Version add-on/client preparee : 0.15.33. Dans l'aventure immersive 0.6.0, le fr
 ## Deux cachettes de fragments supplementaires - 30 novembre 2026
 
 Version add-on/client preparee : 0.15.34. Dans l'aventure immersive 0.6.0, le fragment de la lune est cache dans un livre pose au sol et le fragment des etoiles est cache derriere un tableau mural. Les deux objets sont cliquables en simulation PC et leurs actions restent validees par le serveur. Aucun essai materiel Quest n'a ete realise.
+
+## Coffre immersif : objets et administration - 2 décembre 2026
+
+Version add-on/client préparée : 0.15.35. Les balises du coffre immersif utilisent désormais des objets 3D simples plutôt que les anciens poteaux et panneaux d'information. Les fragments cachés peuvent être examinés par une pression de main/pince à proximité ; le fragment sous le coffre suit la position du coffre pour conserver la cachette lors d'un déplacement. Les rotations quaternion sont acceptées pour le coffre, la table et les panneaux afin de permettre une manipulation à deux mains.
+
+La prise d'un objet peut changer de main lorsqu'une seule main est utilisée. La bibliothèque d'objets est maintenant affichée dans le panneau « Pièces et objets » de l'administration ; la page Bibliothèque GLB reste disponible séparément pour les imports. La version serveur affichée par la console et l'API est alignée avec la version préparée.
+
+Vérifications à exécuter après cette modification : npm run typecheck, npm run build et npm test. Aucun essai matériel Quest n'a été réalisé ; la prise par proximité et la manipulation à deux mains restent à valider sur Quest 2, Quest 3 et Quest 3S.

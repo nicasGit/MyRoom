@@ -17,7 +17,7 @@ export function parseObjectCommand(value:unknown):ObjectCommand{
   let quaternion:ObjectPose['quaternion'];
   if(pose.quaternion!==undefined){
     const q=record(pose.quaternion,['x','y','z','w']);
-    if(!String(c.target).startsWith('staff')&&!isLibraryObjectId(c.target)||Object.keys(q).length!==4||[q.x,q.y,q.z,q.w].some(n=>typeof n!=='number'||!Number.isFinite(n))||Math.abs(Math.hypot(q.x as number,q.y as number,q.z as number,q.w as number)-1)>.001)throw Error('Orientation du bâton invalide.');
+    if(!String(c.target).startsWith('staff')&&!isLibraryObjectId(c.target)&&!['chest','table','panel'].includes(c.target as string)||Object.keys(q).length!==4||[q.x,q.y,q.z,q.w].some(n=>typeof n!=='number'||!Number.isFinite(n))||Math.abs(Math.hypot(q.x as number,q.y as number,q.z as number,q.w as number)-1)>.001)throw Error('Orientation du bâton invalide.');
     quaternion={x:q.x as number,y:q.y as number,z:q.z as number,w:q.w as number};
   }
   return {type:'object_action',action:c.action as ObjectCommand['action'],target:c.target as ObjectId,revision:integer(c.revision),lease:text(c.lease,64),seq:integer(c.seq),hands:list(c.hands,2).map(point),pose:{...p,yaw:pose.yaw,...(scale===undefined?{}:{scale}),...(quaternion?{quaternion}:{})}};
