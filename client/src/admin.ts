@@ -33,7 +33,7 @@ let library:RoomLibrary|undefined;
 let libraryRevision=-1;
 const roomEditor=roomObjectEditor(el('admin-room-preview'),body=>api('rooms/objects',body),refresh);
 const preview=roomEditor.receive;
-const objectLibrary=new LibraryAdmin(el('dashboard'),body=>api('rooms/objects',body),refresh);
+const objectLibrary=new LibraryAdmin(el('admin-room-preview'),body=>api('rooms/objects',body),refresh);
 const adventureEditor=new AdventureEditor(el('adventure-editor'),(room,revision)=>api('rooms/save',{room,revision}),()=>{void refresh();});
 const startAdventure=document.createElement('button');startAdventure.textContent='Commencer les énigmes';startAdventure.id='adventure-start';el('adventure-reset').after(startAdventure);
 startAdventure.onclick=()=>{if(adventureEditor.hasChanges()){notice.textContent='Enregistrez ou rechargez les placements avant de commencer.';return;}void action('adventure/start',{});};

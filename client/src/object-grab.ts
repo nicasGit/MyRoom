@@ -19,6 +19,16 @@ export function gripTransform(start:GrabHand[],current:GrabHand[],original:Objec
   if(!start.length||start.length!==current.length||new Set(start.map(h=>h.side)).size!==start.length||start.some((h,i)=>h.side!==current[i].side))throw new Error('Mains incohérentes.');
   const center=(hands:GrabHand[])=>hands.reduce((p,h)=>p.add(h.position),new THREE.Vector3()).multiplyScalar(1/hands.length);
   const a=center(start),b=center(current);
+  if(start.length===2&&fullRotation){
+    const from=start[1].position.clone().sub(start[0].position),to=current[1].position.clone().sub(current[0].position);
+    if(from.lengthSq()>.0001&&to.lengthSq()>.0001){
+      const delta=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize());
+      const base=original.quaternion?new THREE.Quaternion().copy(original.quaternion):new THREE.Quaternion().setFromAxisAngle(up,original.yaw);
+      const rotation=delta.clone().multiply(base).normalize();
+      const offset=new THREE.Vector3(original.x,original.y,original.z).sub(a).applyQuaternion(delta).add(b);
+      return {x:offset.x,y:Math.max(0,offset.y),z:offset.z,yaw:new THREE.Euler().setFromQuaternion(rotation,'YXZ').y,quaternion:{x:rotation.x,y:rotation.y,z:rotation.z,w:rotation.w}};
+    }
+  }
   if(fullRotation&&start.length===1&&start[0].orientation&&current[0].orientation){
     const delta=current[0].orientation.clone().multiply(start[0].orientation.clone().invert());
     const rotation=delta.clone().multiply(original.quaternion?new THREE.Quaternion().copy(original.quaternion):new THREE.Quaternion().setFromAxisAngle(up,original.yaw)).normalize();
@@ -74,7 +84,13 @@ export class ObjectGrabber {
     if(this.hold){
       const hold=this.hold,lease=snapshot.held.find(l=>l.target===hold.target&&l.owner===this.actor());
       if(lease)hold.lease=lease.lease;
-      if(!roots?.[hold.target]?.visible||hold.start.some(h=>!hands.some(next=>next.side===h.side))){this.cancel();this.notify('Suivi perdu : prise annulée.');return;}
+      if(!roots?.[hold.target]?.visible){this.cancel();this.notify('Suivi perdu : prise annulée.');return;}
+      const missing=hold.start.some(h=>!hands.some(next=>next.side===h.side));
+      if(missing){
+        const replacement=hold.start.length===1?hands.find(next=>next.pressed&&next.side!==hold.start[0].side):undefined;
+        if(replacement){hold.start=[{...replacement,position:replacement.position.clone()}];hold.hands=[replacement];hold.original={...hold.pose};}
+        else {this.cancel();this.notify('Suivi perdu : prise annulée.');return;}
+      }
       if(!hold.lease){if(now-hold.requestedAt>2000){this.hold=undefined;this.notify('Prise non confirmée. Relâchez et réessayez.');}return;}
       if(!lease){this.hold=undefined;this.notify('La réservation a expiré.');return;}
       const current=hold.start.map(h=>hands.find(next=>next.side===h.side)!);

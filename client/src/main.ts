@@ -258,6 +258,7 @@ enter.onclick = async () => {
     const phoneControls=new PhoneControls(overlay,()=>{menuRequested=true;},{rooms:()=>wallLobby.setRoomMode(!wallLobby.roomMode),exit:()=>{void session?.end();}});
     const handDots=[0,1].map(()=>{const dot=new THREE.Mesh(new THREE.SphereGeometry(0.025,12,8),new THREE.MeshBasicMaterial({color:0x67e8f9,depthTest:false}));dot.renderOrder=1001;dot.visible=false;scene.add(dot);return dot;});
     let handStatus='';
+    let adventurePressedSides=new Set<string>();
     let hudKey='',lastScanUpdate=-Infinity;
     const questButtons=new QuestButtons();
     const updateScan=(frame:XRFrame,pose:XRViewerPose|null)=>{
@@ -465,6 +466,11 @@ ${(portal.story()||adventure.story()||scanStatus.textContent||'').slice(0,240)}`
         const simulated=phoneControls.pressed?phoneHandAt(handPosition,orientation,calibration,true):phoneHand(cameraPosition,orientation,calibration,false);
         hands.push(simulated.hand);handsView.simulateRight(simulated.local,orientation,phoneControls.pressed);
       }
+      const pressedSides=new Set(hands.filter(hand=>hand.pressed).map(hand=>hand.side));
+      if(gameGroup&&!portal.visible()&&!inCorridor&&!wallLobby.placement&&!menuMover.holding&&!survey.hasDraft()){
+        for(const hand of hands.filter(hand=>hand.pressed&&!adventurePressedSides.has(hand.side))){if(!nearGrabbable(gameGroup,hand.position))adventure.interactAt(gameGroup,hand.position);}
+      }
+      adventurePressedSides=pressedSides;
       handStatus=calibration?`Prises : ${hands.length}/2 suivies, ${hands.filter(h=>h.pressed).length} fermées. Pince ou poignée latérale.`:'';
       handDots.forEach((dot,index)=>{const hand=hands[index];dot.visible=!!hand&&!!calibration&&!phoneEnabled;if(hand&&calibration){dot.position.copy(hand.position).applyAxisAngle(new THREE.Vector3(0,1,0),-calibration.yaw).add(calibration.origin);dot.material.color.setHex(hand.pressed?0xffd54f:0x67e8f9);}});
       const menuHands:MenuHand[]=[];

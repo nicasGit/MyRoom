@@ -138,12 +138,12 @@ test('staff belt attachment: claimed staff follows the local head inside the vor
   assert.ok(Math.abs(staff.rotation.z-.58)<1e-8);
 });
 
-test('staff quaternion protocol: rejects malformed, non-unit and non-staff rotations; accepts legacy yaw',()=>{
+test('object quaternion protocol: accepts valid puzzle rotations and rejects malformed values',()=>{
   const command={type:'object_action',action:'grab',target:'staff1',revision:0,lease:'request',seq:1,hands:[{x:1,y:1,z:1}],pose:{x:1,y:.7,z:1,yaw:0}};
   assert.equal(parseObjectCommand(command).pose.quaternion,undefined);
   assert.equal(parseObjectCommand({...command,pose:{...command.pose,quaternion:{x:0,y:0,z:0,w:1}}}).pose.quaternion?.w,1);
   for(const quaternion of [{x:0,y:0,z:0,w:0},{x:0,y:0,z:0,w:2},{x:NaN,y:0,z:0,w:1},{x:0,y:0,z:0},{x:0,y:0,z:0,w:1,extra:true}])assert.throws(()=>parseObjectCommand({...command,pose:{...command.pose,quaternion}}));
-  assert.throws(()=>parseObjectCommand({...command,target:'chest',pose:{...command.pose,quaternion:{x:0,y:0,z:0,w:1}}}));
+  assert.equal(parseObjectCommand({...command,target:'chest',pose:{...command.pose,quaternion:{x:0,y:0,z:0,w:1}}}).pose.quaternion?.w,1);
 });
 
 test('vortex: finite animated tunnel and shader, reusable disposal without changing game state',()=>{

@@ -8,7 +8,7 @@ import { hybridOptions,hybridSummary } from './puzzles/blackjack-controls';
 import { BlackjackPreview,pickHybridAction } from './puzzles/blackjack-view';
 import { PUZZLE_ITEMS,parseRoom,parseLibrary,puzzlePanel,findPuzzlePanel,type Point2,type PuzzleItem,type RoomModel } from '../../server/src/scene-schema.js';
 import { drawMap,ITEM_NAMES } from './adventure-map';
-import { SYMBOL_NAMES,CARD_NAMES,CARD_CLUES,pickAdventureAction } from './adventure-view';
+import { SYMBOL_NAMES,CARD_NAMES,CARD_CLUES,pickAdventureAction,pickAdventureActionNear } from './adventure-view';
 type Panel={root:HTMLElement;status:HTMLElement;body:HTMLElement};
 type InteractionTarget=PuzzleItem|'panel';
 export class AdventureClient {
@@ -86,6 +86,7 @@ export class AdventureClient {
   }
   private currentPosition(){return this.simulation&&!this.xrActive?this.virtual:this.position;}
   private closeTo(target:InteractionTarget|string){const p=this.currentPosition(),q=this.state?.objects?.poses[target as keyof NonNullable<AdventureState['objects']>['poses']]??(target==='panel'&&this.model?puzzlePanel(this.model)?.position:this.model?.puzzles?.points[target as PuzzleItem]);return !!p&&!!q&&Math.hypot(p.x-q.x,p.z-q.z)<=1.3;}
+  interactAt(group:THREE.Group,position:THREE.Vector3){const command=pickAdventureActionNear(group,position);if(!command||command.action==='discover_tape')return false;const button=this.buttons.find(item=>item.action===command.action&&item.id===command.target&&item.ready);if(!button)return false;this.perform(button.action,button.id,button.target);return true;}
   private perform(action:AdventureCommand['action'],id:string,target:InteractionTarget){
     const position=this.currentPosition();if(!position||!this.state?.running||!this.model?.puzzles||this.pending||!this.connected||!this.closeTo(target))return;
     this.unlockSound();this.pending=true;this.updateButtons();
@@ -169,7 +170,7 @@ export class AdventureClient {
         text('Le coffre des quatre symboles');text('Les fragments caches indiquent la marche a suivre. Une fausse piste est dissimulee dans la piece.');
         text(`Balises découvertes : ${state.symbols.found.length}/4 · fragments trouvés : ${state.symbols.cluesFound.length} · combinaison : ${state.symbols.entered.map(id=>SYMBOL_NAMES[id]).join(' → ')||'vide'} · erreurs : ${state.symbols.attempts}`);
         for(const [i,id] of (['sun','tree','moon','star'] as SymbolId[]).entries())this.addAction(panel,state.symbols.found.includes(id)?`${SYMBOL_NAMES[id]} découvert`:`Découvrir la balise ${i+1}`,'discover_symbol',id,id,!state.symbols.found.includes(id));
-        for(const [i,id] of CLUES.entries()){const symbol=id.replace('clue-','');const ready=id==='clue-false'||state.symbols.found.includes(symbol as SymbolId);if(ready)this.addAction(panel,state.symbols.cluesFound.includes(id)?`Fragment ${i+1} découvert`:`Examiner le fragment ${i+1}`,'discover_clue',id,id==='clue-false'?'chest':symbol as InteractionTarget,!state.symbols.cluesFound.includes(id));}
+        for(const [i,id] of CLUES.entries()){const symbol=id.replace('clue-','');const ready=id==='clue-false'||state.symbols.found.includes(symbol as SymbolId);const target=id==='clue-tree'&&state.engine.adventureVersion==='0.6.0'?'chest':id==='clue-false'?'chest':symbol as InteractionTarget;if(ready)this.addAction(panel,state.symbols.cluesFound.includes(id)?`Fragment ${i+1} découvert`:`Examiner le fragment ${i+1}`,'discover_clue',id,target,!state.symbols.cluesFound.includes(id));}
         text('Au panneau mural, reconstituer l’ordre à partir des fragments.');for(const id of ['sun','tree','moon','star'] as SymbolId[])this.addAction(panel,SYMBOL_NAMES[id],'press_symbol',id,'panel',state.symbols.found.length===4&&state.symbols.cluesFound.filter(clue=>clue!=='clue-false').length===4);
       }else if(state.phase==='blackjack'){
         text('La table du dernier As');text('« Mon coffre ne s’ouvre ni à vingt, ni à vingt-deux. Faites vingt-et-un… ensemble. »');text('Main de départ : As + 6. Retrouvez les trois cartes ; ajoutez ensuite une seule carte pour faire exactement 21. L’As vaut 11 ou 1.');

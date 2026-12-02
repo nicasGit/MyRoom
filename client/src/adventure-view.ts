@@ -21,6 +21,11 @@ export function pickAdventureAction(group:THREE.Group,origin:THREE.Vector3,direc
   const ray=new THREE.Raycaster(origin,direction.clone().normalize(),0,8);ray.camera=camera;
   return ray.intersectObject(group,true).find(hit=>hit.object.userData.action)?.object.userData.action as Action|undefined;
 }
+export function pickAdventureActionNear(group:THREE.Group,position:THREE.Vector3,radius=.24):Action|undefined{
+  group.updateMatrixWorld(true);const matches:{action:Action;distance:number}[]=[];
+  group.traverse(node=>{const action=node.userData.action as Action|undefined;if(!action||!node.visible)return;const distance=new THREE.Box3().setFromObject(node).distanceToPoint(position);if(distance<=radius)matches.push({action,distance});});
+  return matches.sort((a,b)=>a.distance-b.distance)[0]?.action;
+}
 export function label(text:string,color:string){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;
   const ctx=canvas.getContext('2d')!;ctx.fillStyle='#0c1727';ctx.fillRect(0,0,512,160);ctx.strokeStyle=color;ctx.lineWidth=8;ctx.strokeRect(4,4,504,152);ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 42px sans-serif';ctx.fillText(text,256,80,480);
@@ -55,6 +60,22 @@ function pictureCache(action:Action){
   const frame=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.045),new THREE.MeshStandardMaterial({color:0x6d4930,roughness:.8}));frame.userData.action=action;group.add(frame);
   const canvas=new THREE.Mesh(new THREE.PlaneGeometry(.3,.34),new THREE.MeshBasicMaterial({color:0x263c50}));canvas.position.z=.03;canvas.userData.action=action;group.add(canvas);
   group.traverse(node=>{node.userData.action=action;});return group;
+}
+function symbolProp(id:SymbolId){
+  const group=new THREE.Group();group.name=`symbol-prop-${id}`;
+  const material=new THREE.MeshStandardMaterial({color:id==='sun'?0xd8a83e:id==='tree'?0x3f7d4c:id==='moon'?0xb9c8dc:0xc76be8,roughness:.72,metalness:id==='moon'?.25:.05});
+  if(id==='sun'){
+    const disk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.045,24),material);disk.rotation.x=Math.PI/2;disk.position.y=.18;group.add(disk);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.18,.018,8,24),material);ring.rotation.x=Math.PI/2;ring.position.y=.18;group.add(ring);
+  }else if(id==='tree'){
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.25,8),material);trunk.position.y=.125;group.add(trunk);
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(.17,.34,8),material);crown.position.y=.38;group.add(crown);
+  }else if(id==='moon'){
+    const crescent=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,12,24,Math.PI*1.5),material);crescent.rotation.set(Math.PI/2,.2,.15);crescent.position.y=.25;group.add(crescent);
+  }else{
+    const shape=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?.07:.16,x=Math.cos(a)*r,z=Math.sin(a)*r;i?shape.lineTo(x,z):shape.moveTo(x,z);}shape.closePath();const star=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelSize:.006,bevelThickness:.004,bevelSegments:1}),material);star.rotation.x=-Math.PI/2;star.position.y=.28;group.add(star);
+  }
+  const action={action:'discover_symbol' as const,target:id};group.userData.action=action;group.traverse(node=>{node.userData.action=action;});return group;
 }
 function retroCover(info:{title:string;year:number;color:number;hide:string},action:Action){const custom='tape' in action?coverFor(action.tape):undefined;const canvas=document.createElement('canvas');canvas.width=420;canvas.height=620;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#101827';ctx.fillRect(0,0,420,620);ctx.fillStyle=`#${info.color.toString(16).padStart(6,'0')}`;ctx.fillRect(18,18,384,584);ctx.fillStyle='#fff4c2';ctx.textAlign='center';ctx.font='bold 30px sans-serif';ctx.fillText(String(custom?.year??info.year),210,78,340);ctx.font='bold 34px sans-serif';ctx.fillText(custom?.title??info.title,210,330,340);ctx.font='20px sans-serif';ctx.fillText('JAQUETTE MYROOM',210,548,340);const map=new THREE.CanvasTexture(canvas),sprite=new THREE.Mesh(new THREE.PlaneGeometry(.28,.42),new THREE.MeshBasicMaterial({map,transparent:true}));sprite.userData.action=action;if(custom){const image=new Image();image.onload=()=>{ctx.drawImage(image,18,18,384,584);ctx.fillStyle='#fff4c2';ctx.font='bold 30px sans-serif';ctx.fillText(String(custom.year),210,78,340);ctx.font='bold 34px sans-serif';ctx.fillText(custom.title,210,330,340);map.needsUpdate=true;};image.src=custom.image;}return sprite;}
 function plaque(text:string,color:string,width:number,height:number){
@@ -98,7 +119,7 @@ function wallConsole(model:RoomModel,state:AdventureState){
 export function adventureGroup(model:RoomModel,state:AdventureState,actorId?:string){
   const group=new THREE.Group();if(!model.puzzles)return group;
   const roots:Partial<Record<ObjectId,THREE.Object3D>>={};group.userData.grabbables=roots;
-  const at=(id:PuzzleItem)=>{const p=model.puzzles!.points[id],node=new THREE.Group();node.position.set(p.x,model.puzzles!.poses?.[id]?.y??0,p.z);node.rotation.y=model.puzzles!.poses?.[id]?.yaw??0;group.add(node);roots[id]=node;return node;};
+  const at=(id:PuzzleItem)=>{const p=model.puzzles!.points[id],node=new THREE.Group();node.position.set(p.x,model.puzzles!.poses?.[id]?.y??0,p.z);node.rotation.y=model.puzzles!.poses?.[id]?.yaw??0;node.userData.grabDisabled=!['chest','table','panel'].includes(id);group.add(node);roots[id]=node;return node;};
   const chest=at('chest'),crafted=createChest(state.phase==='hybrid'||state.phase==='blackjack'||state.phase==='complete'||state.phase==='pending');chest.add(crafted.chest);group.userData.lid=crafted.hinge;
   const panel=wallConsole(model,state);if(panel){group.add(panel);roots.panel=panel;}
   const immersiveFragments=state.engine.adventureVersion==='0.6.0';
@@ -107,8 +128,9 @@ export function adventureGroup(model:RoomModel,state:AdventureState,actorId?:str
   if(immersiveFragments){const vaseNode=vase({action:'discover_clue',target:'clue-sun'});const sun=model.puzzles.points.sun;vaseNode.position.set(sun.x-.28,0,sun.z+.18);vaseNode.visible=!state.symbols.cluesFound.includes('clue-sun');group.add(vaseNode);group.userData.vase=vaseNode;}
   const heading=label(state.phase==='symbols'?'Le coffre':'Coffre ouvert','#ffe082');heading.position.y=1.05;chest.add(heading);
   for(const [i,id] of (['sun','tree','moon','star'] as const).entries()){
-    const found=!state.running||state.symbols.found.includes(id),node=at(id),pole=box(0.05,0.65,0.05,0x64748b);pole.position.y=0.325;node.add(pole);
-    const sign=actionLabel(found?SYMBOL_NAMES[id]:`Balise ${i+1} ?`,found?'#a7f3a0':'#67e8f9',{action:'discover_symbol',target:id});sign.position.y=0.85;node.add(sign);
+    const found=!state.running||state.symbols.found.includes(id),node=at(id);
+    if(immersiveFragments){node.add(symbolProp(id));}
+    else {const pole=box(0.05,0.65,0.05,0x64748b);pole.position.y=0.325;node.add(pole);const sign=actionLabel(found?SYMBOL_NAMES[id]:`Balise ${i+1} ?`,found?'#a7f3a0':'#67e8f9',{action:'discover_symbol',target:id});sign.position.y=0.85;node.add(sign);}
     const fragmentId=CLUES[i],fragment=cluePaper(state.symbols.cluesFound.includes(fragmentId)?'Fragment lu':'Indice à examiner',{action:'discover_clue',target:fragmentId});
     if(immersiveFragments&&i<2){
       fragment.visible=false;
