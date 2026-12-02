@@ -1452,3 +1452,9 @@ Version add-on/client préparée : 0.15.35. Les balises du coffre immersif utili
 La prise d'un objet peut changer de main lorsqu'une seule main est utilisée. La bibliothèque d'objets est maintenant affichée dans le panneau « Pièces et objets » de l'administration ; la page Bibliothèque GLB reste disponible séparément pour les imports. La version serveur affichée par la console et l'API est alignée avec la version préparée.
 
 Vérifications à exécuter après cette modification : npm run typecheck, npm run build et npm test. Aucun essai matériel Quest n'a été réalisé ; la prise par proximité et la manipulation à deux mains restent à valider sur Quest 2, Quest 3 et Quest 3S.
+
+## Panneau de commandes mobile hors visee - 2 décembre 2026
+
+Version add-on/client préparée : 0.15.36. En WebXR mobile paysage, le panneau DOM contenant « Recommencer », « Organisateur » et « Quitter l'AR » est maintenant ancré sur le côté gauche et laisse la zone centrale libre pour le viseur ; les commandes de main restent sur le côté droit. Une règle tactile paysage couvre aussi les téléphones qui dépassent la largeur CSS de 900 px.
+
+Vérifications locales exécutées après la modification : npm run typecheck, npm run build et npm test. Aucun essai matériel Quest n'a été réalisé.

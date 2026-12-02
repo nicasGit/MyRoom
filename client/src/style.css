@@ -58,9 +58,13 @@ input { color: #e6edf7; background: #17283f; border: 1px solid #68829b; border-r
   .xr-phone .xr-panel, .xr-phone .xr-phone-controls, .xr-phone .xr-crosshair { visibility:hidden; pointer-events:none; }
 }
 @media (max-width:900px) and (orientation:landscape) {
-  .xr-phone .xr-panel { left:max(8px,env(safe-area-inset-left)); right:40%; bottom:max(8px,env(safe-area-inset-bottom)); top:auto; max-height:46vh; }
+  .xr-phone .xr-panel { left:max(8px,env(safe-area-inset-left)); right:52%; bottom:max(8px,env(safe-area-inset-bottom)); top:auto; max-height:40vh; }
   .xr-phone .xr-phone-controls { left:auto; right:max(8px,env(safe-area-inset-right)); bottom:max(8px,env(safe-area-inset-bottom)); width:35%; max-width:300px; }
   .xr-phone .xr-phone-controls button { margin:3px; min-height:42px; }
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  #xr-overlay.xr-phone .xr-panel { left:max(8px,env(safe-area-inset-left)); right:52%; top:auto; bottom:max(8px,env(safe-area-inset-bottom)); max-height:40vh; }
+  #xr-overlay.xr-phone .xr-phone-controls { left:auto; right:max(8px,env(safe-area-inset-right)); bottom:max(8px,env(safe-area-inset-bottom)); width:35%; max-width:300px; }
 }
 .simulator[hidden] { display: none; }
 .simulator { margin: 1rem 0; padding: .6rem; border: 1px solid #46728a; border-radius: .6rem; }
