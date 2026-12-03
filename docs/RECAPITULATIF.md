@@ -1,3 +1,9 @@
+## Transition simulation PC corrigee - 3 decembre 2026
+
+Version add-on/client preparee : 0.15.38. Le client ne rajoute plus dix secondes apres l'etat serveur completed : la transition vortex de dix secondes est unique et la piece avec le puzzle suivant est revelee immediatement.
+
+Verifications a executer avant publication : npm run typecheck, npm run build et npm test. Aucun essai materiel Quest n'est annonce.
+
 ## Notes de mise a jour HAOS restaurees - 3 decembre 2026
 
 Version add-on/client preparee : 0.15.37. Le fichier haos-addon/CHANGELOG.md contient desormais les entrees publiees depuis 0.15.31 (0.15.34 a 0.15.37), afin que les informations de mise a jour soient a nouveau proposees par Home Assistant. La version de l'add-on et celle exposee par /api/version sont alignees.
