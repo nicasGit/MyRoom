@@ -1,3 +1,7 @@
+## 0.15.38
+
+- La simulation PC passe a l'aventure apres l'unique transition de dix secondes du serveur, sans attente client supplementaire.
+
 ## 0.15.37
 
 - Restaure les notes de version affichees par Home Assistant pour les versions publiees depuis 0.15.31.

@@ -20,7 +20,13 @@ export class PortalClient {
     const previous=this.state,bypassChanged=this.bypassIntro!==bypassIntro;this.bypassIntro=bypassIntro;this.state=state;this.slot=slot;
     if(previous?.sessionId!==state.sessionId){this.seq=0;this.wasReady=false;this.transitionUntil=0;this.transitionStartedAt=0;this.lastBeep=-1;clearTimeout(this.transitionTimer);}
     if(state.phase==='transitioning'&&previous?.phase!=='transitioning'){this.transitionStartedAt=performance.now();this.lastBeep=-1;}
-    if(state.phase==='completed'&&previous?.phase!=='completed'){if(!this.transitionStartedAt)this.transitionStartedAt=performance.now()-10000;this.transitionUntil=performance.now()+10000;clearTimeout(this.transitionTimer);this.transitionTimer=setTimeout(()=>{this.transitionUntil=0;this.changed();},10000);}
+    if(state.phase==='completed'&&previous?.phase!=='completed'){
+      // The authoritative server transition already lasted ten seconds. Do not
+      // add a second client-only wait before revealing the adventure.
+      this.transitionUntil=0;
+      clearTimeout(this.transitionTimer);
+      this.transitionTimer=undefined;
+    }
     const changed=bypassChanged||previous?.revision!==state.revision||previous?.sessionId!==state.sessionId;
     if(changed){
       for(const id of ['adventure-desktop','adventure-ar']){const root=document.getElementById(id)!;root.hidden=this.visible();}
