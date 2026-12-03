@@ -1,3 +1,22 @@
+## 0.15.37
+
+- Restaure les notes de version affichees par Home Assistant pour les versions publiees depuis 0.15.31.
+- Documente les corrections recentes du panneau mobile, du coffre immersif et des interactions d'objets.
+
+## 0.15.36
+
+- Panneau de commandes WebXR mobile deplace sur le cote pour liberer le viseur central.
+- Commandes tactiles conservees dans une zone separee en paysage.
+
+## 0.15.35
+
+- Interactions de proximite avec les fragments immersifs du coffre.
+- Rotation complete a deux mains des objets lourds et bibliotheque d'objets limitee au panneau Pieces et objets.
+
+## 0.15.34
+
+- Ajout des cachettes immersives du coffre : vase cassable, dessous du coffre et balises a examiner.
+
 ## 0.15.31
 
 - Optimise l’affichage WebXR téléphone en paysage.

@@ -1,3 +1,9 @@
+## Notes de mise a jour HAOS restaurees - 3 decembre 2026
+
+Version add-on/client preparee : 0.15.37. Le fichier haos-addon/CHANGELOG.md contient desormais les entrees publiees depuis 0.15.31 (0.15.34 a 0.15.37), afin que les informations de mise a jour soient a nouveau proposees par Home Assistant. La version de l'add-on et celle exposee par /api/version sont alignees.
+
+Verifications a executer avant publication : npm run typecheck, npm run build et npm test. Aucun essai materiel Quest n'est annonce.
+
 ## WebXR téléphone en paysage et commandes séparées — 30 novembre 2026
 
 Version add-on/client préparée : 0.15.31. Les sessions WebXR détectées comme téléphone demandent le verrouillage paysage quand le navigateur le permet et affichent un écran de rotation sinon. En paysage, le panneau de commandes AR et les commandes de main virtuelle occupent des zones séparées pour éviter leur superposition. Les casques Quest et le mode PC ne sont pas concernés. Aucun essai matériel n’a été réalisé.
