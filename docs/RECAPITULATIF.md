@@ -1477,3 +1477,6 @@ Version add-on/client preparee : 0.15.39. L'accueil joueur porte maintenant l'id
 
 Verifications a executer avant publication : npm run typecheck, npm run build et npm test. Aucun essai materiel Quest n'est annonce.
 
+
+Publication confirmee : commit 01d7e62 sur main, workflow https://github.com/nicasGit/MyRoom/actions/runs/48323866462 reussi avec validation et publication ARM64. Image disponible : ghcr.io/nicasgit/myroom:0.15.39. Cela confirme la construction et la publication du paquet, pas un essai materiel Quest ou HAOS.
+
