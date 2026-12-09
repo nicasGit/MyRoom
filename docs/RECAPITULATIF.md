@@ -1470,3 +1470,10 @@ Vérifications à exécuter après cette modification : npm run typecheck, npm r
 Version add-on/client préparée : 0.15.36. En WebXR mobile paysage, le panneau DOM contenant « Recommencer », « Organisateur » et « Quitter l'AR » est maintenant ancré sur le côté gauche et laisse la zone centrale libre pour le viseur ; les commandes de main restent sur le côté droit. Une règle tactile paysage couvre aussi les téléphones qui dépassent la largeur CSS de 900 px.
 
 Vérifications locales exécutées après la modification : npm run typecheck, npm run build et npm test. Aucun essai matériel Quest n'a été réalisé.
+
+## Direction artistique Get27 - 9 decembre 2026
+
+Version add-on/client preparee : 0.15.39. L'accueil joueur porte maintenant l'identite Get27 avec un habillage de laboratoire temporel retro, une introduction plus lisible et une presentation explicite des modes compatibles. L'administration conserve ses fonctions et recoit un rappel visuel Get27. Cette passe reste volontairement legere : elle ne pretend pas remplacer les modeles 3D, les materiaux PBR ou les tests Quest.
+
+Verifications a executer avant publication : npm run typecheck, npm run build et npm test. Aucun essai materiel Quest n'est annonce.
+

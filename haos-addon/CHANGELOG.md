@@ -511,3 +511,8 @@
 - Le bouton systÃ¨me gauche du Quest rouvre ou masque le menu mural pendant lâ€™aventure.
 - Le menu reste dans le repÃ¨re de la piÃ¨ce ; le calibrage A/B et les ancres persistantes restent distincts.
 
+
+## 0.15.39
+
+- Première passe de direction artistique Get27 : identité visuelle cohérente et introduction rétro plus lisible pour MyRoom.
+
