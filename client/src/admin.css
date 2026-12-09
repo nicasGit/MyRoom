@@ -2,6 +2,10 @@
 
 .library-thumbnail{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:linear-gradient(145deg,#263b51,#101b2b);border:1px solid #344a61;border-radius:9px;margin-bottom:14px}.library-shortcut{display:inline-block;margin:0 0 20px}
 .file-button{display:inline-block;cursor:pointer;margin-left:8px}
+.get27-admin header { background:linear-gradient(110deg,#101824,#14283a); box-shadow:0 4px 24px rgb(0 0 0 / 18%); }
+.get27-admin .brand::before { content:'G27'; display:grid; place-items:center; width:34px; height:34px; border:1px solid #7de8d0; border-radius:50%; color:#7de8d0; font-size:11px; letter-spacing:-1px; }
+.get27-mini-mark { display:grid; grid-template-columns:1fr 1fr; place-items:center; width:34px; height:34px; border:1px solid #7de8d0; border-radius:50%; color:#7de8d0; font-size:13px; letter-spacing:-1px; line-height:1; }
+.get27-mini-mark span { color:#ffd27a; font-size:11px; }
 .page-menu{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:8px;position:sticky;top:0;z-index:20;background:rgb(16 24 36 / 95%);border:1px solid #344256;border-radius:12px;backdrop-filter:blur(8px)}.page-menu button{margin:0;background:#192637;border-color:#384b63;color:#d7e4f5}.page-menu button[aria-current="page"]{background:#78e2c4;color:#0b2820;border-color:#78e2c4}.panel[hidden]{display:none!important}
 #dashboard:has(> .page-menu){display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;align-items:start}
 #dashboard:has(> .page-menu) > .page-menu{grid-column:1;grid-row:1 / -1;flex-direction:column;position:sticky;top:18px}
