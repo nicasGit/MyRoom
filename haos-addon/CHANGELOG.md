@@ -516,3 +516,7 @@
 
 - Première passe de direction artistique Get27 : identité visuelle cohérente et introduction rétro plus lisible pour MyRoom.
 
+
+## 0.15.40
+
+- Ajout d'un aperÃ§u automatique PC en lecture seule, avec parcours des Ã©nigmes et restauration de la progression temporaire.
