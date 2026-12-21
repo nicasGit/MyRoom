@@ -1480,3 +1480,11 @@ Verifications a executer avant publication : npm run typecheck, npm run build et
 
 Publication confirmee : commit 01d7e62 sur main, workflow https://github.com/nicasGit/MyRoom/actions/runs/48323866462 reussi avec validation et publication ARM64. Image disponible : ghcr.io/nicasgit/myroom:0.15.39. Cela confirme la construction et la publication du paquet, pas un essai materiel Quest ou HAOS.
 
+
+## Prévisualisation PC en lecture seule - 18 décembre 2026
+
+Version add-on/client préparée : 0.15.40. L'administration propose maintenant un aperçu automatique de la démonstration : chaque énigme est affichée quelques secondes via le mode test temporaire, sans envoyer d'action de joueur, puis la progression réelle est restaurée. La sélection directe permet toujours d'afficher une énigme précise. Cette fonction prévisualise les rendus PC et ne constitue pas un test Quest.
+
+Vérifications exécutées : npm run typecheck, npm run build et npm test (168 tests serveur). Aucun essai matériel Quest.
+
+La prévisualisation se limite aux énigmes rendues côté PC ; lintroduction Vortex reste une étape physique et nest pas simulée.

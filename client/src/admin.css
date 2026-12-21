@@ -11,3 +11,4 @@
 #dashboard:has(> .page-menu) > .page-menu{grid-column:1;grid-row:1 / -1;flex-direction:column;position:sticky;top:18px}
 #dashboard:has(> .page-menu) > .panel,#dashboard:has(> .page-menu) > .metrics,#dashboard:has(> .page-menu) > .footer{grid-column:2}
 @media(max-width:850px){#dashboard:has(> .page-menu){display:block}.page-menu{position:sticky!important;top:0!important;flex-direction:row!important}}
+.test-demo-controls{display:flex;flex-wrap:wrap;gap:.6rem;margin:.75rem 0 .35rem}.test-demo-status{min-height:1.4em;color:var(--muted,#aab7ca)}

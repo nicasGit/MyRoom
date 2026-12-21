@@ -20,6 +20,10 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let busy = false;
 let loading = false;
 let session = 0;
+let demoPreviewRunning = false;
+let demoPreviewRun = 0;
+let demoPreviewTimer: ReturnType<typeof setTimeout> | undefined;
+const DEMO_PREVIEW_DURATION_MS = 5500;
 let previousPlayers = '';
 const notice = el('notice');
 const versionBadge = document.createElement('span');
@@ -45,14 +49,37 @@ const saveObjects=document.createElement('button');saveObjects.textContent='Enre
 saveObjects.onclick=()=>{void action('adventure/save-objects',{revision:libraryRevision,objectRevision});};
 el('adventure-hint').onclick=()=>{void action('adventure/hint',{revision:latestAdventureRevision});};
 el('adventure-reset-puzzle').onclick=()=>{if(confirm('Réinitialiser l’énigme active et ses récompenses pour toute l’équipe ?'))void action('adventure/reset-puzzle',{revision:latestAdventureRevision});};
-const testPanel=document.createElement('div');testPanel.innerHTML='<h3>Accès direct aux énigmes</h3><p>Activez le mode test PC ci-dessous, puis choisissez une énigme. Une session temporaire démarre pour tous les joueurs. Désactiver le mode test restaure la progression précédente. Réinitialiser ou changer de pièce efface cette sauvegarde temporaire.</p><select id="test-step" aria-label="Énigme à tester"></select><button id="test-step-open">Tester cette énigme</button><p id="test-step-status"></p>';catalogPanel.append(testPanel);
+const testPanel=document.createElement('div');testPanel.innerHTML='<h3>Prévisualisation PC</h3><p>Le mode lecture seule permet de voir le rendu sans réaliser d’action. Lancez toutes les énigmes en aperçu automatique, ou choisissez une étape précise. La progression réelle est restaurée à la fin.</p><div class="test-demo-controls"><button id="test-demo-auto">Aperçu automatique de toute la démo</button><button id="test-demo-stop" class="secondary">Arrêter l’aperçu</button></div><p id="test-demo-status" class="test-demo-status"></p><select id="test-step" aria-label="Énigme à tester"></select><button id="test-step-open">Afficher cette énigme</button><p id="test-step-status"></p>';catalogPanel.append(testPanel);
 let testStepsKey='',portalRevision=0;
 const INTRO_STEP='intro-vortex';
-testPanel.querySelector('h3')!.textContent='Commencer par l’introduction ou tester une énigme';
-testPanel.querySelector('p')!.textContent='L’introduction Vortex démarre le rituel réel sans activer le mode test PC. Les accès directs au coffre et au blackjack restent réservés au mode test. Pour essayer seul, utilisez la simulation à quatre places dans Team Portal.';
+testPanel.querySelector('h3')!.textContent='Prévisualisation PC';
+testPanel.querySelector('p')!.textContent='Le mode lecture seule permet de voir le rendu sans réaliser d’action. Lancez toutes les énigmes en aperçu automatique, ou choisissez une étape précise. La progression réelle est restaurée à la fin.';
 el('test-step').setAttribute('aria-label','Introduction ou énigme à démarrer');
-el('test-step-open').onclick=()=>{if(adventureEditor.hasChanges()){notice.textContent='Enregistrez les placements avant de tester.';return;}const stepId=el<HTMLSelectElement>('test-step').value;if(stepId===INTRO_STEP)void action('portal',{action:'reset',revision:portalRevision});else void action('adventure/test-step',{stepId,revision:latestAdventureRevision});};
-let latestAdventureRevision=0,namesRevision=0,namesDirty=false,catalogKey='';
+el('test-step-open').onclick=()=>{void(async()=>{if(adventureEditor.hasChanges()){notice.textContent='Enregistrez les placements avant de tester.';return;}const stepId=el<HTMLSelectElement>('test-step').value;if(stepId===INTRO_STEP){await action('portal',{action:'reset',revision:portalRevision});return;}if(!el<HTMLInputElement>('adventure-test').checked){await api('adventure/test-mode',{enabled:true});await refresh();}await action('adventure/test-step',{stepId,revision:latestAdventureRevision});})();};
+const demoStatus=el('test-demo-status');
+const waitForDemoStep=(ms:number,run:number)=>new Promise<boolean>(resolve=>{demoPreviewTimer=setTimeout(()=>resolve(run===demoPreviewRun),ms);});
+const stopDemoPreview=async()=>{demoPreviewRun++;if(demoPreviewTimer)clearTimeout(demoPreviewTimer);demoPreviewTimer=undefined;const wasRunning=demoPreviewRunning;demoPreviewRunning=false;if(wasRunning){demoStatus.textContent='Arrêt de l’aperçu et restauration de la progression…';try{await api('adventure/test-mode',{enabled:false});await refresh();}catch(error){notice.textContent=String(error);}}demoStatus.textContent='Aperçu arrêté. La progression réelle est conservée.';};
+const startDemoPreview=async()=>{
+  if(demoPreviewRunning)return;
+  if(adventureEditor.hasChanges()){notice.textContent='Enregistrez les placements avant de prévisualiser.';return;}
+  const manifest=catalog.find(m=>`${m.id}@${m.version}`===el<HTMLSelectElement>('adventure-catalog').value);
+  const steps=manifest?.steps.filter(step=>step.kind==='puzzle')??[];
+  if(!steps.length){demoStatus.textContent='Aucune énigme disponible pour cette aventure.';return;}
+  demoPreviewRunning=true;const run=++demoPreviewRun;demoStatus.textContent='Préparation de l’aperçu…';
+  try{
+    if(!el<HTMLInputElement>('adventure-test').checked){await api('adventure/test-mode',{enabled:true});await refresh();}
+    for(let index=0;index<steps.length;index++){
+      if(run!==demoPreviewRun)return;
+      const step=steps[index]!;demoStatus.textContent=`Aperçu ${index+1}/${steps.length} : ${step.title}`;
+      await api('adventure/test-step',{stepId:step.id,revision:latestAdventureRevision});await refresh();
+      if(!await waitForDemoStep(DEMO_PREVIEW_DURATION_MS,run))return;
+    }
+    if(run===demoPreviewRun){demoStatus.textContent='Démo terminée. Restauration de la progression…';await api('adventure/test-mode',{enabled:false});await refresh();demoStatus.textContent='Démo terminée : aucune action n’a été jouée.';}
+  }catch(error){if(run===demoPreviewRun)notice.textContent=String(error);}
+  finally{if(run===demoPreviewRun){demoPreviewRunning=false;demoPreviewTimer=undefined;}}
+};
+el('test-demo-auto').onclick=()=>{void startDemoPreview();};
+el('test-demo-stop').onclick=()=>{void stopDemoPreview();};let latestAdventureRevision=0,namesRevision=0,namesDirty=false,catalogKey='';
 let catalog:AdventureManifest[]=[];
 const nameFields=Array.from({length:4},(_,index)=>{const label=document.createElement('label');label.textContent=`Place ${index+1} `;const input=document.createElement('input');input.id=`player-name-${index+1}`;input.maxLength=40;input.required=true;input.oninput=()=>{namesDirty=true;};label.append(input);el('player-name-fields').append(label);return input;});
 el('player-names').onsubmit=event=>{event.preventDefault();void (async()=>{try{await api('players/names',{names:nameFields.map(input=>input.value),revision:namesRevision});namesDirty=false;await refresh();}catch(error){notice.textContent=String(error);}})();};
@@ -132,6 +159,11 @@ function render(state: State) {
     button.disabled=state.adventure.phase==='unconfigured'||(intro?state.portal.active||state.adventure.running||!state.portal.config.enabled||!state.portal.config.confirmed:!state.adventure.testMode||!manifest?.steps.some(step=>step.kind==='puzzle'));
     if(intro)el('test-step-status').textContent=state.portal.active?'Introduction déjà active.':state.portal.config.confirmed?'Démarrage réel de l’introduction, puis coffre après les quatre passages. Pour un essai solo, utilisez la simulation à quatre places dans Team Portal.':'Configurez Team Portal et confirmez l’espace physique avant de commencer.';
     else el('test-step-status').textContent=engine.testStartStepId?'Session de test temporaire active.':state.adventure.testMode?'Mode test actif : choisissez une énigme disponible.':'Activez le mode test PC pour accéder directement aux énigmes.';
+    const demoButton=el<HTMLButtonElement>('test-demo-auto');
+    const stopButton=el<HTMLButtonElement>('test-demo-stop');
+    demoButton.disabled=demoPreviewRunning||state.adventure.phase==='unconfigured'||!(manifest?.steps.some(step=>step.kind==='puzzle'));
+    stopButton.disabled=!demoPreviewRunning;
+    el<HTMLButtonElement>('test-step-open').disabled=demoPreviewRunning||button.disabled;
   };
   el('test-step').onchange=updateDirect;updateDirect();
   el('adventure-description').textContent=`Active : ${manifest?.title??engine.adventureId}. ${manifest?.description??''}`;
